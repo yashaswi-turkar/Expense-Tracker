@@ -1,7 +1,2 @@
-200.0,food,lunch
-100.0,food,lunch
-30.0,travelling,bus
-700,health,medicine
-100.0,food,lunch
-200.0,travel,bus
-111.0,stationary,pen
+200.0,food,drink,19-06-2026
+400.0,shopping ,dress,19-06-2026

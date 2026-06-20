@@ -1,3 +1,4 @@
+from datetime import datetime
 from expense import Expense
 from file_handler import (
     save_expense,
@@ -24,42 +25,29 @@ while True:
     if choice == "1":
 
         try:
-
-            amount = float(
-                input("Enter amount: ")
-            )
+            amount = float(input("Enter amount: "))
 
         except ValueError:
-
-            print(
-                "Invalid amount! Please enter a number."
-            )
-
+            print("Invalid amount! Please enter a number.")
             continue
 
-        category = input(
-            "Enter category: "
-        )
+        category = input("Enter category: ")
+        description = input("Enter description: ")
 
-        description = input(
-            "Enter description: "
-        )
+        date = datetime.now().strftime("%d-%m-%Y")
 
         expense = Expense(
             amount,
             category,
-            description
+            description,
+            date
         )
 
-        expenses.append(
-            [str(amount), category, description]
-        )
+        expenses.append(expense)
 
         save_expense(expense)
 
-        print(
-            "Expense Added Successfully!"
-        )
+        print("Expense Added Successfully!")
 
     elif choice == "2":
 
@@ -71,16 +59,14 @@ while True:
 
             print("\nAll Expenses:")
 
-            for i, expense in enumerate(
-                expenses,
-                start=1
-            ):
+            for i, expense in enumerate(expenses, start=1):
 
                 print(f"\nExpense #{i}")
-                print(f"Amount: {expense[0]}")
-                print(f"Category: {expense[1]}")
-                print(f"Description: {expense[2]}")
-                print("-------------------")
+                print(f"Amount: {expense.amount}")
+                print(f"Category: {expense.category}")
+                print(f"Description: {expense.description}")
+                print(f"Date: {expense.date}")
+                print("-------------------------")
 
     elif choice == "3":
 
@@ -91,82 +77,65 @@ while True:
         else:
 
             expense_number = int(
-                input(
-                    "Enter expense number to delete: "
-                )
+                input("Enter expense number to delete: ")
             )
 
             if 1 <= expense_number <= len(expenses):
 
-                expenses.pop(
-                    expense_number - 1
-                )
+                expenses.pop(expense_number - 1)
 
-                save_all_expenses(
-                    expenses
-                )
+                save_all_expenses(expenses)
 
-                print(
-                    "Expense deleted permanently!"
-                )
+                print("Expense deleted permanently!")
 
             else:
 
-                print(
-                    "Invalid expense number!"
-                )
+                print("Invalid expense number!")
 
     elif choice == "4":
 
         if len(expenses) == 0:
 
-            print(
-                "\nNo expenses to edit."
-            )
+            print("\nNo expenses to edit.")
 
         else:
 
             expense_number = int(
-                input(
-                    "Enter expense number to edit: "
-                )
+                input("Enter expense number to edit: ")
             )
 
             if 1 <= expense_number <= len(expenses):
 
-                new_amount = input(
-                    "Enter new amount: "
-                )
+                expense = expenses[expense_number - 1]
 
-                new_category = input(
+                try:
+                    expense.amount = float(
+                        input("Enter new amount: ")
+                    )
+
+                except ValueError:
+                    print("Invalid amount!")
+                    continue
+
+                expense.category = input(
                     "Enter new category: "
                 )
 
-                new_description = input(
+                expense.description = input(
                     "Enter new description: "
                 )
 
-                expenses[
-                    expense_number - 1
-                ] = [
-                    new_amount,
-                    new_category,
-                    new_description
-                ]
-
-                save_all_expenses(
-                    expenses
+                expense.date = input(
+                    "Enter new date (DD-MM-YYYY): "
                 )
 
-                print(
-                    "Expense updated successfully!"
-                )
+                save_all_expenses(expenses)
+
+                print("Expense updated successfully!")
 
             else:
 
-                print(
-                    "Invalid expense number!"
-                )
+                print("Invalid expense number!")
 
     elif choice == "5":
 
@@ -174,34 +143,23 @@ while True:
 
         for expense in expenses:
 
-            category = expense[1]
-            amount = float(
-                expense[0]
-            )
-
-            if category in category_totals:
+            if expense.category in category_totals:
 
                 category_totals[
-                    category
-                ] += amount
+                    expense.category
+                ] += expense.amount
 
             else:
 
                 category_totals[
-                    category
-                ] = amount
+                    expense.category
+                ] = expense.amount
 
-        print(
-            "\nCategory Summary:"
-        )
+        print("\nCategory Summary:")
 
-        for category, total in (
-            category_totals.items()
-        ):
+        for category, total in category_totals.items():
 
-            print(
-                f"{category}: {total}"
-            )
+            print(f"{category}: ₹{total}")
 
     elif choice == "6":
 
@@ -209,13 +167,9 @@ while True:
 
         for expense in expenses:
 
-            total += float(
-                expense[0]
-            )
+            total += expense.amount
 
-        print(
-            f"\nTotal Spending: {total}"
-        )
+        print(f"\nTotal Spending: ₹{total}")
 
     elif choice == "7":
 
@@ -223,32 +177,26 @@ while True:
             "Enter category to search: "
         )
 
-        print(
-            "\nMatching Expenses:"
-        )
+        print("\nMatching Expenses:")
 
         found = False
 
         for expense in expenses:
 
-            if (
-                expense[1].lower()
-                == search_category.lower()
-            ):
+            if expense.category.lower() == search_category.lower():
 
                 print(
-                    f"{expense[0]} | "
-                    f"{expense[1]} | "
-                    f"{expense[2]}"
+                    f"{expense.amount} | "
+                    f"{expense.category} | "
+                    f"{expense.description} | "
+                    f"{expense.date}"
                 )
 
                 found = True
 
-        if found == False:
+        if not found:
 
-            print(
-                "No expenses found."
-            )
+            print("No expenses found.")
 
     elif choice == "8":
 
@@ -257,6 +205,4 @@ while True:
 
     else:
 
-        print(
-            "Invalid Choice!"
-        )
+        print("Invalid Choice!")

@@ -1,12 +1,16 @@
+from expense import Expense
+
+
 def save_expense(expense):
 
-    file = open("expenses.txt", "a")
+    with open("expenses.txt", "a") as file:
 
-    file.write(
-        f"{expense.amount},{expense.category},{expense.description}\n"
-    )
-
-    file.close()
+        file.write(
+            f"{expense.amount},"
+            f"{expense.category},"
+            f"{expense.description},"
+            f"{expense.date}\n"
+        )
 
 
 def load_expenses():
@@ -15,16 +19,22 @@ def load_expenses():
 
     try:
 
-        file = open("expenses.txt", "r")
+        with open("expenses.txt", "r") as file:
 
-        for line in file:
+            for line in file:
 
-            data = line.strip().split(",")
+                data = line.strip().split(",")
 
-            if len(data) == 3:
-                expenses.append(data)
+                if len(data) == 4:
 
-        file.close()
+                    expense = Expense(
+                        float(data[0]),
+                        data[1],
+                        data[2],
+                        data[3]
+                    )
+
+                    expenses.append(expense)
 
     except FileNotFoundError:
 
@@ -35,12 +45,13 @@ def load_expenses():
 
 def save_all_expenses(expenses):
 
-    file = open("expenses.txt", "w")
+    with open("expenses.txt", "w") as file:
 
-    for expense in expenses:
+        for expense in expenses:
 
-        file.write(
-            f"{expense[0]},{expense[1]},{expense[2]}\n"
-        )
-
-    file.close()
+            file.write(
+                f"{expense.amount},"
+                f"{expense.category},"
+                f"{expense.description},"
+                f"{expense.date}\n"
+            )
