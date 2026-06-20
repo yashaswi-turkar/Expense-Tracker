@@ -18,7 +18,8 @@ while True:
     print("5. Category Summary")
     print("6. Total Spending")
     print("7. Search Expenses")
-    print("8. Exit")
+    print("8. Statistics Dashboard")
+    print("9. Exit")
 
     choice = input("Enter your choice: ")
 
@@ -199,6 +200,45 @@ while True:
             print("No expenses found.")
 
     elif choice == "8":
+        if len(expenses) == 0:
+          print("\nNo expenses found.")
+        else:
+           print("\n========== Expense Statistics ==========\n")
+ 
+           print(f"Total Expenses      : {len(expenses)}")
+
+           total = 0
+           for expense in expenses:
+              total += expense.amount
+           print(f"Total Spending      : ₹{total}")
+
+           highest = expenses[0].amount
+           for expense in expenses:
+               if expense.amount > highest:
+                highest = expense.amount
+           print(f"Highest Expense     : ₹{highest}")
+
+           lowest = expenses[0].amount
+           for expense in expenses:
+             if expense.amount < lowest:
+                lowest = expense.amount
+           print(f"Lowest Expense      : ₹{lowest}")
+
+           average = total / len(expenses)
+           print(f"Average Expense     : ₹{average:.2f}")
+
+           category_count = {}
+           for expense in expenses:
+             if expense.category in category_count:
+                category_count[expense.category] += 1
+             else:
+                category_count[expense.category] = 1
+
+           most_used_category = max(category_count, key=category_count.get)
+           print(f"Most Used Category  : {most_used_category}")
+
+           print("\n========================================")
+    elif choice == "9":
 
         print("Goodbye!")
         break
