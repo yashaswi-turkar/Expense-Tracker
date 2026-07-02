@@ -1,248 +1,190 @@
 from datetime import datetime
+
 from expense import Expense
 from file_handler import (
     save_expense,
     load_expenses,
-    save_all_expenses
+    update_expense,
+    delete_expense,
+    search_expenses,
+    get_total_spending,
+    get_category_summary,
+    get_statistics,
+    close_connection
 )
-
-expenses = load_expenses()
 
 while True:
 
-    print("\n===== Expense Tracker =====")
+    print("\n========== Expense Tracker ==========")
     print("1. Add Expense")
     print("2. View Expenses")
     print("3. Delete Expense")
     print("4. Edit Expense")
     print("5. Category Summary")
     print("6. Total Spending")
-    print("7. Search Expenses")
+    print("7. Search Expense")
     print("8. Statistics Dashboard")
     print("9. Exit")
 
-    choice = input("Enter your choice: ")
+    choice = input("\nEnter your choice: ")
 
     if choice == "1":
 
         try:
             amount = float(input("Enter amount: "))
-
         except ValueError:
-            print("Invalid amount! Please enter a number.")
+            print("Invalid amount!")
             continue
 
         category = input("Enter category: ")
         description = input("Enter description: ")
 
-        date = datetime.now().strftime("%d-%m-%Y")
-
         expense = Expense(
+            None,
             amount,
             category,
             description,
-            date
+            datetime.now().strftime("%d-%m-%Y")
         )
-
-        expenses.append(expense)
 
         save_expense(expense)
 
-        print("Expense Added Successfully!")
+        print("\nExpense added successfully!")
 
     elif choice == "2":
 
-        if len(expenses) == 0:
+        expenses = load_expenses()
+
+        if not expenses:
+            print("\nNo expenses found.")
+            continue
+
+        print("\n========== All Expenses ==========\n")
+
+        for expense in expenses:
+
+            print(f"ID          : {expense.id}")
+            print(f"Amount      : ₹{expense.amount}")
+            print(f"Category    : {expense.category}")
+            print(f"Description : {expense.description}")
+            print(f"Date        : {expense.date}")
+            print("-" * 35)
+
+    elif choice == "3":
+
+        expense_id = int(input("Enter Expense ID: "))
+
+        delete_expense(expense_id)
+
+        print("\nExpense deleted successfully!")
+
+    elif choice == "4":
+
+        expense_id = int(input("Enter Expense ID: "))
+
+        expenses = load_expenses()
+
+        expense = next(
+            (e for e in expenses if e.id == expense_id),
+            None
+        )
+
+        if expense is None:
+
+            print("Expense not found.")
+            continue
+
+        try:
+            expense.amount = float(
+                input("Enter new amount: ")
+            )
+        except ValueError:
+            print("Invalid amount!")
+            continue
+
+        expense.category = input("Enter new category: ")
+        expense.description = input("Enter new description: ")
+        expense.date = input("Enter new date (DD-MM-YYYY): ")
+
+        update_expense(expense)
+
+        print("\nExpense updated successfully!")
+
+    elif choice == "5":
+
+        summary = get_category_summary()
+
+        if not summary:
+            print("\nNo expenses found.")
+        else:
+            print("\n====== Category Summary ======\n")
+
+            for category, total in summary:
+                print(f"{category:<15} ₹{total}")
+
+    elif choice == "6":
+
+        total = get_total_spending()
+
+        print(f"\nTotal Spending : ₹{total}")
+
+
+    elif choice == "7":
+
+        category = input("Enter category to search: ")
+
+        expenses = search_expenses(category)
+
+        if not expenses:
 
             print("\nNo expenses found.")
 
         else:
 
-            print("\nAll Expenses:")
+            print("\n====== Search Results ======\n")
 
-            for i, expense in enumerate(expenses, start=1):
+            for expense in expenses:
 
-                print(f"\nExpense #{i}")
-                print(f"Amount: {expense.amount}")
-                print(f"Category: {expense.category}")
-                print(f"Description: {expense.description}")
-                print(f"Date: {expense.date}")
-                print("-------------------------")
+                print(f"ID          : {expense.id}")
+                print(f"Amount      : ₹{expense.amount}")
+                print(f"Category    : {expense.category}")
+                print(f"Description : {expense.description}")
+                print(f"Date        : {expense.date}")
+                print("-" * 35)
 
-    elif choice == "3":
-
-        if len(expenses) == 0:
-
-            print("\nNo expenses to delete.")
-
-        else:
-
-            expense_number = int(
-                input("Enter expense number to delete: ")
-            )
-
-            if 1 <= expense_number <= len(expenses):
-
-                expenses.pop(expense_number - 1)
-
-                save_all_expenses(expenses)
-
-                print("Expense deleted permanently!")
-
-            else:
-
-                print("Invalid expense number!")
-
-    elif choice == "4":
-
-        if len(expenses) == 0:
-
-            print("\nNo expenses to edit.")
-
-        else:
-
-            expense_number = int(
-                input("Enter expense number to edit: ")
-            )
-
-            if 1 <= expense_number <= len(expenses):
-
-                expense = expenses[expense_number - 1]
-
-                try:
-                    expense.amount = float(
-                        input("Enter new amount: ")
-                    )
-
-                except ValueError:
-                    print("Invalid amount!")
-                    continue
-
-                expense.category = input(
-                    "Enter new category: "
-                )
-
-                expense.description = input(
-                    "Enter new description: "
-                )
-
-                expense.date = input(
-                    "Enter new date (DD-MM-YYYY): "
-                )
-
-                save_all_expenses(expenses)
-
-                print("Expense updated successfully!")
-
-            else:
-
-                print("Invalid expense number!")
-
-    elif choice == "5":
-
-        category_totals = {}
-
-        for expense in expenses:
-
-            if expense.category in category_totals:
-
-                category_totals[
-                    expense.category
-                ] += expense.amount
-
-            else:
-
-                category_totals[
-                    expense.category
-                ] = expense.amount
-
-        print("\nCategory Summary:")
-
-        for category, total in category_totals.items():
-
-            print(f"{category}: ₹{total}")
-
-    elif choice == "6":
-
-        total = 0
-
-        for expense in expenses:
-
-            total += expense.amount
-
-        print(f"\nTotal Spending: ₹{total}")
-
-    elif choice == "7":
-
-        search_category = input(
-            "Enter category to search: "
-        )
-
-        print("\nMatching Expenses:")
-
-        found = False
-
-        for expense in expenses:
-
-            if expense.category.lower() == search_category.lower():
-
-                print(
-                    f"{expense.amount} | "
-                    f"{expense.category} | "
-                    f"{expense.description} | "
-                    f"{expense.date}"
-                )
-
-                found = True
-
-        if not found:
-
-            print("No expenses found.")
 
     elif choice == "8":
-        if len(expenses) == 0:
-          print("\nNo expenses found.")
+
+        expenses = load_expenses()
+
+        if not expenses:
+
+            print("\nNo expenses found.")
+
         else:
-           print("\n========== Expense Statistics ==========\n")
- 
-           print(f"Total Expenses      : {len(expenses)}")
 
-           total = 0
-           for expense in expenses:
-              total += expense.amount
-           print(f"Total Spending      : ₹{total}")
+            count, total, highest, lowest, average, most_used = get_statistics()
 
-           highest = expenses[0].amount
-           for expense in expenses:
-               if expense.amount > highest:
-                highest = expense.amount
-           print(f"Highest Expense     : ₹{highest}")
+            print("\n====== Statistics Dashboard ======\n")
 
-           lowest = expenses[0].amount
-           for expense in expenses:
-             if expense.amount < lowest:
-                lowest = expense.amount
-           print(f"Lowest Expense      : ₹{lowest}")
+            print(f"Total Expenses     : {count}")
+            print(f"Total Spending     : ₹{total}")
+            print(f"Highest Expense    : ₹{highest}")
+            print(f"Lowest Expense     : ₹{lowest}")
+            print(f"Average Expense    : ₹{average:.2f}")
+            print(f"Most Used Category : {most_used}")
 
-           average = total / len(expenses)
-           print(f"Average Expense     : ₹{average:.2f}")
+            print("\n==================================")
 
-           category_count = {}
-           for expense in expenses:
-             if expense.category in category_count:
-                category_count[expense.category] += 1
-             else:
-                category_count[expense.category] = 1
 
-           most_used_category = max(category_count, key=category_count.get)
-           print(f"Most Used Category  : {most_used_category}")
-
-           print("\n========================================")
     elif choice == "9":
 
-        print("Goodbye!")
+        close_connection()
+
+        print("\nThank you for using Expense Tracker ")
         break
+
 
     else:
 
-        print("Invalid Choice!")
+        print("\nInvalid Choice!")
