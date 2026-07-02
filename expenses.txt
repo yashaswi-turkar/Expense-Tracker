@@ -1,4 +1,0 @@
-200.0,food,drink,19-06-2026
-567.0,stationary,books,19-06-2026
-135.0,food,lunch,20-06-2026
-100.0,travel,auto,21-06-2026
